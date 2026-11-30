@@ -5,7 +5,7 @@ Subject: [PATCH] Remove Vanilla Profiler
 
 
 diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
-index b5a1e7d539136ec198fa0dbad70279c41a89a77e..a4c796a3b692bfa18fabf85d71cb1b776d1be58b 100644
+index 51b015498b136cdafb925a3ce78672a9cf5a1952..8943d79727e9d72712344bc458dbb9652f25ffc8 100644
 --- a/net/minecraft/commands/Commands.java
 +++ b/net/minecraft/commands/Commands.java
 @@ -57,7 +57,6 @@ import net.minecraft.server.commands.ComputeCommand;
@@ -24,7 +24,7 @@ index b5a1e7d539136ec198fa0dbad70279c41a89a77e..a4c796a3b692bfa18fabf85d71cb1b77
  import net.minecraft.util.profiling.jfr.JvmProfiler;
  import net.minecraft.world.flag.FeatureFlagSet;
  import net.minecraft.world.flag.FeatureFlags;
-@@ -207,7 +205,6 @@ public class Commands {
+@@ -213,7 +211,6 @@ public class Commands {
          DamageCommand.register(this.dispatcher, context);
          DataCommands.register(this.dispatcher, context);
          DataPackCommand.register(this.dispatcher, context);
@@ -32,7 +32,7 @@ index b5a1e7d539136ec198fa0dbad70279c41a89a77e..a4c796a3b692bfa18fabf85d71cb1b77
          DefaultGameModeCommands.register(this.dispatcher);
          DialogCommand.register(this.dispatcher, context);
          DifficultyCommand.register(this.dispatcher);
-@@ -375,7 +372,6 @@ public class Commands {
+@@ -381,7 +378,6 @@ public class Commands {
          org.spigotmc.AsyncCatcher.catchOp("Cannot perform command async");
          // Paper end
          CommandSourceStack sender = command.getContext().getSource();
@@ -40,7 +40,7 @@ index b5a1e7d539136ec198fa0dbad70279c41a89a77e..a4c796a3b692bfa18fabf85d71cb1b77
          ContextChain<CommandSourceStack> commandChain = finishParsing(command, commandString, sender);
  
          try {
-@@ -410,8 +406,6 @@ public class Commands {
+@@ -416,8 +412,6 @@ public class Commands {
                  sender.sendFailure(Component.literal(Util.describeError(e)));
                  LOGGER.error("'/{}' threw an exception", commandString, e);
              }
@@ -49,7 +49,7 @@ index b5a1e7d539136ec198fa0dbad70279c41a89a77e..a4c796a3b692bfa18fabf85d71cb1b77
          }
      }
  
-@@ -469,7 +463,7 @@ public class Commands {
+@@ -475,7 +469,7 @@ public class Commands {
              int chainLimit = Math.max(1, gameRules.get(GameRules.MAX_COMMAND_SEQUENCE_LENGTH));
              int forkLimit = gameRules.get(GameRules.MAX_COMMAND_FORKS);
  
@@ -138,11 +138,11 @@ index cfdb2c3e6c91dc8ac1d81a95b6a9de4fa1be175c..35c52d1a612cd1dfe0c7a46365cf63cd
      }
  }
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa5c072af1 100644
+index befd5ec4065ae621b1241a50459578559b605db9..261078d40c2769b5fba7df620334de7fad6949e9 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -218,12 +218,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
-     private final SavedDataStorage savedDataStorage;
+@@ -219,12 +219,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+     public final io.papermc.paper.world.MapDataCache mapDataCache = new io.papermc.paper.world.MapDataCache(this); // Paper - Unload unused map data
      private final List<Runnable> tickables = Lists.newArrayList();
      // Paper - per-level GameRules
 -    private MetricsRecorder metricsRecorder = InactiveMetricsRecorder.INSTANCE;
@@ -154,7 +154,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
      private ServerConnectionListener connection;
      // Paper - per world load listener - moved LevelLoadListener to ServerLevel
      private @Nullable ServerStatus status;
-@@ -999,9 +993,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1001,9 +995,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          org.spigotmc.WatchdogThread.doStop(); // Paper - Improved watchdog support
          // CraftBukkit end
          this.packetProcessor.close();
@@ -164,7 +164,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
  
          LOGGER.info("Stopping server");
          Commands.COMMAND_SENDING_POOL.shutdownNow(); // Paper - Perf: Async command map building; Shutdown and don't bother finishing
-@@ -1156,10 +1147,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1158,10 +1149,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
  
          // note: To avoid possibly spinning forever, only execute tasks that are roughly available at the beginning
          //       of this call. Packet processing and chunk system tasks are possibly always being queued.
@@ -175,7 +175,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
          // avoid calling pollTask - we just want to execute queued tasks
          final int currentTick = this.tickTaskTickCount.incrementAndGet();
          final java.util.function.Predicate<net.minecraft.server.TickTask> taskPredicate = (final TickTask task) -> {
-@@ -1173,38 +1160,23 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1175,38 +1162,23 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              ((ca.spottedleaf.moonrise.patches.chunk_system.server.ChunkSystemMinecraftServer)this).moonrise$executeMidTickTasks(); // Paper - rewrite chunk system
              this.packetProcessor.executeSinglePacket();
          }
@@ -214,7 +214,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
          this.waitingForNextTick = true;
          // implement waitForTasks
          final boolean isLoggingEnabled = this.isTickTimeLoggingEnabled();
-@@ -1240,7 +1212,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1242,7 +1214,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          } finally {
              this.waitingForNextTick = false;
          }
@@ -222,7 +222,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
      }
      // Paper end - improve tick loop
  
-@@ -1321,17 +1292,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1323,17 +1294,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                  // Paper end - improve tick loop
  
                  boolean sprinting = thisTickNanos == 0L;
@@ -241,7 +241,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
                      this.mayHaveDelayedTasks = true;
                      this.delayedTasksMaxNextTickTimeNanos = Math.max(Util.getNanos() + thisTickNanos, this.nextTickTimeNanos);
                      this.startMeasuringTaskExecutionTime();
-@@ -1341,7 +1305,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1343,7 +1307,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                          this.tickRateManager.endTickWork();
                      }
  
@@ -249,7 +249,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
                      this.logFullTickTime();
                  } finally {
                      this.endMetricsRecordingTick();
-@@ -1514,7 +1477,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1516,7 +1479,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
  
      @Override
      protected void doRunTask(final TickTask task) {
@@ -257,7 +257,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
          super.doRunTask(task);
      }
  
-@@ -1613,7 +1575,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1615,7 +1577,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          if (playerSaveInterval < 0) {
              playerSaveInterval = this.autosavePeriod;
          }
@@ -265,7 +265,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
          final boolean fullSave = this.autosavePeriod > 0 && this.tickCount % this.autosavePeriod == 0;
          try {
              this.isSaving = true;
-@@ -1631,10 +1592,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1633,10 +1594,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          } finally {
              this.isSaving = false;
          }
@@ -276,7 +276,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
          this.server.spark.executeMainThreadTasks(); // Paper - spark
          // Paper start - Server Tick Events
          long endTime = System.nanoTime();
-@@ -1642,7 +1601,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1644,7 +1603,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          new com.destroystokyo.paper.event.server.ServerTickEndEvent(this.tickCount, ((double)(endTime - this.currentTickStart) / 1000000D), remaining).callEvent();
          // Paper end - Server Tick Events
          this.server.spark.tickEnd(((double)(endTime - this.currentTickStart) / 1000000D)); // Paper - spark
@@ -284,7 +284,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
          long tickTime = Util.getNanos() - nano;
          int tickIndex = this.tickCount % 100;
          this.aggregatedTickTimesNanos = this.aggregatedTickTimesNanos - this.tickTimesNanos[tickIndex];
-@@ -1650,12 +1608,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1652,12 +1610,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          this.tickTimesNanos[tickIndex] = tickTime;
          this.smoothedTickTimeMillis = this.smoothedTickTimeMillis * 0.8F + (float)tickTime / (float)TimeUtil.NANOSECONDS_PER_MILLISECOND * 0.19999999F;
          this.logTickMethodTime(nano);
@@ -297,7 +297,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
          this.tickFrame.start();
          // Paper - improve tick loop - moved into runAllTasksAtTickStart
          this.runAllTasksAtTickStart(); // Paper - improve tick loop
-@@ -1669,16 +1624,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1671,16 +1626,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          // Paper end - rewrite chunk system
          this.tickFrame.end();
          this.recordEndOfTick(); // Paper - improve tick loop
@@ -314,7 +314,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
          LOGGER.debug("Autosave finished");
      }
  
-@@ -1746,7 +1697,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1748,7 +1699,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      public final io.papermc.paper.threadedregions.EntityScheduler.EntitySchedulerTickList entitySchedulerTickList = new io.papermc.paper.threadedregions.EntityScheduler.EntitySchedulerTickList(); // Paper - optimise Folia entity scheduler
  
      protected void tickChildren(final BooleanSupplier haveTime) {
@@ -322,7 +322,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
          this.getPlayerList().getPlayers().forEach(playerx -> playerx.connection.suspendFlushing());
          this.server.getScheduler().mainThreadHeartbeat(); // CraftBukkit
          // Paper start - optimise Folia entity scheduler
-@@ -1762,11 +1712,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1764,11 +1714,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          // Paper end - Folia scheduler API
          io.papermc.paper.adventure.providers.ClickCallbackProviderImpl.ADVENTURE_CLICK_MANAGER.handleQueue(this.tickCount); // Paper
          io.papermc.paper.adventure.providers.ClickCallbackProviderImpl.DIALOG_CLICK_MANAGER.handleQueue(this.tickCount); // Paper
@@ -334,7 +334,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
              // Paper start - per-world time
              if (io.papermc.paper.configuration.GlobalConfiguration.get().time.affectsAllWorlds) {
                  this.clockManager.tick();
-@@ -1776,13 +1723,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1778,13 +1725,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                  }
              }
              // Paper end - per-world time
@@ -348,7 +348,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
          }
  
          // CraftBukkit start
-@@ -1791,7 +1735,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1793,7 +1737,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              this.processQueue.remove().run();
          }
  
@@ -356,7 +356,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
          this.updateEffectiveRespawnData();
  
          this.isIteratingOverLevels = true; // Paper - Throw exception on world create while being ticked
-@@ -1800,8 +1743,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1802,8 +1745,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              level.hasEntityMoveEvent = io.papermc.paper.event.entity.EntityMoveEvent.getHandlerList().getRegisteredListeners().length > 0; // Paper - Add EntityMoveEvent
              level.updateLagCompensationTick(); // Paper - lag compensation
              net.minecraft.world.level.block.entity.HopperBlockEntity.skipHopperEvents = level.paperConfig().hopper.disableMoveEvent || org.bukkit.event.inventory.InventoryMoveItemEvent.getHandlerList().getRegisteredListeners().length == 0; // Paper - Perf: Optimize Hoppers
@@ -365,7 +365,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
  
              try {
                  level.tick(haveTime);
-@@ -1811,37 +1752,26 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1813,37 +1754,26 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                  throw new ReportedException(report);
              }
  
@@ -403,7 +403,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
          this.serverActivityMonitor.tick();
      }
  
-@@ -1859,14 +1789,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1861,14 +1791,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      }
  
      public void forceGameTimeSynchronization() {
@@ -418,7 +418,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
      }
  
      public void addTickable(final Runnable tickable) {
-@@ -2717,52 +2644,31 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -2720,52 +2647,31 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      // CraftBukkit end
  
      private ProfilerFiller createProfiler() {
@@ -478,7 +478,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
      }
  
      public Path getWorldPath(final LevelResource resource) {
-@@ -2821,21 +2727,15 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -2824,21 +2730,15 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      }
  
      public boolean isTimeProfilerRunning() {
@@ -504,7 +504,7 @@ index e454cfdc68b97362d8067da35edc225ac0ddf265..17a3acb0fb166736b1a7610b333b01fa
  
      public int getMaxChainedNeighborUpdates() {
 diff --git a/net/minecraft/server/ReloadableServerResources.java b/net/minecraft/server/ReloadableServerResources.java
-index 4b7cb2ba2e1f05d73768e62bb93cd129514166d0..f8626b80f0f4156b47642bb3b1689904c338cb28 100644
+index 630504ad409e68028c5f8a9caf3b4528752cbb48..46b47e09aacf48bc072c18aedd182ca3300dbd8c 100644
 --- a/net/minecraft/server/ReloadableServerResources.java
 +++ b/net/minecraft/server/ReloadableServerResources.java
 @@ -112,7 +112,7 @@ public class ReloadableServerResources {
@@ -805,7 +805,7 @@ index c773f0ad7a68533f52ab1502346db01b63a10b32..74ccb47240b5db39b24ac218f882789f
          }
  
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8192ff5f8 100644
+index 3a805d927a50af2c29b76fdb0e669692c47bb1f1..e631bb20aaf7cbb6520f1bb440611efbd2134e84 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -73,8 +73,6 @@ import net.minecraft.util.Util;
@@ -835,7 +835,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
          }
  
          int percentage = this.getGameRules().get(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
-@@ -847,30 +841,22 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -848,30 +842,22 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
              this.tickTime();
          }
  
@@ -866,7 +866,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
          boolean isActive = !paperConfig().unsupportedSettings.disableWorldTickingWhenEmpty || this.chunkSource.hasActiveTickets(); // CraftBukkit - this prevents entity cleanup, other issues on servers with no players // Paper - restore this
          if (isActive) {
              this.resetEmptyTime();
-@@ -881,11 +867,8 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -882,11 +868,8 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          }
  
          if (this.emptyTime < 300) {
@@ -878,7 +878,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
              }
  
              io.papermc.paper.entity.activation.ActivationRange.activateEntities(this); // Paper - EAR
-@@ -894,9 +877,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -895,9 +878,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                      entity -> {
                          if (!entity.isRemoved()) {
                              if (!tickRateManager.isEntityFrozen(entity)) {
@@ -888,7 +888,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
                                  if (true) { // Paper - rewrite chunk system
                                      Entity vehicle = entity.getVehicle();
                                      if (vehicle != null) {
-@@ -907,26 +888,19 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -908,26 +889,19 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                                          entity.stopRiding();
                                      }
  
@@ -915,7 +915,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
          if (this.debugSynchronizers.hasAnySubscriberFor(DebugSubscriptions.NEIGHBOR_UPDATES)) {
              this.neighborUpdater
                  .setDebugListener(blockPos -> this.debugSynchronizers.broadcastEventToTracking(blockPos, DebugSubscriptions.NEIGHBOR_UPDATES, blockPos));
-@@ -935,7 +909,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -936,7 +910,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          }
  
          this.debugSynchronizers.tick(this.server.debugSubscribers());
@@ -923,7 +923,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
          this.chunkSource.randomState().garbageCollect();
      }
  
-@@ -951,9 +924,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -952,9 +925,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          if (this.tickTime) {
              long time = this.levelData.getGameTime() + 1L;
              this.serverLevelData.setGameTime(time);
@@ -933,7 +933,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
          }
      }
  
-@@ -1025,8 +996,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1026,8 +997,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          ChunkPos chunkPos = chunk.getPos();
          int minX = chunkPos.getMinBlockX();
          int minZ = chunkPos.getMinBlockZ();
@@ -942,7 +942,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
  
          if (!this.paperConfig().environment.disableIceAndSnow) { // Paper - Option to disable ice and snow
          for (int i = 0; i < tickSpeed; i++) {
-@@ -1036,12 +1005,9 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1037,12 +1006,9 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          }
          } // Paper - Option to disable ice and snow
  
@@ -955,7 +955,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
      }
  
      public void tickThunder(final LevelChunk chunk) {
-@@ -1049,8 +1015,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1050,8 +1016,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          boolean raining = this.isRaining();
          int minX = chunkPos.getMinBlockX();
          int minZ = chunkPos.getMinBlockZ();
@@ -964,7 +964,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
          if (!this.paperConfig().environment.disableThunder && raining && this.isThundering() && this.spigotConfig.thunderChance > 0 && this.random.nextInt(this.spigotConfig.thunderChance) == 0) { // Spigot // Paper - Option to disable thunder
              BlockPos pos = this.findLightningTargetAround(this.getBlockRandomPos(minX, 0, minZ, 15));
              if (this.isRainingAt(pos)) {
-@@ -1076,8 +1040,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1077,8 +1041,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                  }
              }
          }
@@ -973,7 +973,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
      }
  
      @VisibleForTesting
-@@ -1402,16 +1364,12 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1403,16 +1365,12 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                  currentlyTickingEntity.lazySet(entity);
              }
              // Paper end - log detailed entity tick information
@@ -990,7 +990,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
  
          for (Entity passenger : entity.getPassengers()) {
              this.tickPassenger(entity, passenger, isActive); // Paper - EAR 2
-@@ -1429,9 +1387,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1430,9 +1388,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          if (entity.isRemoved() || entity.getVehicle() != vehicle) {
              entity.stopRiding();
          } else if (entity instanceof Player || this.entityTickList.contains(entity)) {
@@ -1000,7 +1000,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
              entity.commonTick();
              // Paper start - EAR 2
              if (isActive) {
-@@ -1444,7 +1399,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1445,7 +1400,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                  vehicle.positionRider(entity);
              }
              // Paper end - EAR 2
@@ -1009,7 +1009,7 @@ index a911de5271d1b9db84436456db118d519ba2a6d6..d5eb28064d39477bfc21ab66f1e84dc8
              for (Entity passenger : entity.getPassengers()) {
                  this.tickPassenger(entity, passenger, isActive); // Paper - EAR 2
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index c48e8134a2b6c87e37282068a1879645213da224..2f464dd9b47cbb7f6abf99411bc4beb6b347d70a 100644
+index ecc333ca0f102f5d6d237deed5fc318c1c76af71..4832794f7578b2f9429676f1863f21cc5f83ff2d 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
 @@ -111,8 +111,6 @@ import net.minecraft.util.ProblemReporter;
@@ -1021,7 +1021,7 @@ index c48e8134a2b6c87e37282068a1879645213da224..2f464dd9b47cbb7f6abf99411bc4beb6
  import net.minecraft.world.Container;
  import net.minecraft.world.Difficulty;
  import net.minecraft.world.InteractionHand;
-@@ -1590,19 +1588,14 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1594,19 +1592,14 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          this.portalProcess = null; // SPIGOT-7785: there is no need to carry this over as it contains the old world/location and we might run into trouble if there is a portal in the same spot in both worlds
          oldLevel.removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
          this.unsetRemoved();
@@ -1284,7 +1284,7 @@ index 4644092c6a0a51cb5c25b3aeaf3049f4670280d3..f3dfd36ce5c5897aca5d5276d2e7983b
      }
  
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index a0d10e4c3f78128029125bae8e8e476208f28d42..ba6ed2dbe8677a71c70f24bdecf16b1ab575c223 100644
+index 0aabee33497faf8179bfa0f79a52e017ccd2eb5c..2650afb179868fdf8ddb60b3266245df937bbc61 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
 @@ -67,8 +67,6 @@ import net.minecraft.util.BlockUtil;
@@ -1313,7 +1313,7 @@ index a0d10e4c3f78128029125bae8e8e476208f28d42..ba6ed2dbe8677a71c70f24bdecf16b1a
      }
  
      protected boolean shouldTakeDrowningDamage() {
-@@ -3461,11 +3456,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3462,11 +3457,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              yBodyRotT = this.getYRot();
          }
  
@@ -1325,7 +1325,7 @@ index a0d10e4c3f78128029125bae8e8e476208f28d42..ba6ed2dbe8677a71c70f24bdecf16b1a
  
          // Paper start - stop large pitch and yaw changes from crashing the server
          this.yRotO += Math.round((this.getYRot() - this.yRotO) / 360.0F) * 360.0F;
-@@ -3477,7 +3468,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3478,7 +3469,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
          this.yHeadRotO += Math.round((this.yHeadRot - this.yHeadRotO) / 360.0F) * 360.0F;
          // Paper end - stop large pitch and yaw changes from crashing the server
  
@@ -1333,7 +1333,7 @@ index a0d10e4c3f78128029125bae8e8e476208f28d42..ba6ed2dbe8677a71c70f24bdecf16b1a
          if (this.isFallFlying()) {
              this.fallFlyTicks++;
          } else {
-@@ -3727,21 +3717,15 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3728,21 +3718,15 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
          }
  
          this.setDeltaMovement(dx, dy, dz);
@@ -1355,7 +1355,7 @@ index a0d10e4c3f78128029125bae8e8e476208f28d42..ba6ed2dbe8677a71c70f24bdecf16b1a
          if (this.jumping && this.isAffectedByFluids()) {
              double fluidHeight;
              if (this.isInLava()) {
-@@ -3770,8 +3754,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3771,8 +3755,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              this.noJumpDelay = 0;
          }
  
@@ -1364,7 +1364,7 @@ index a0d10e4c3f78128029125bae8e8e476208f28d42..ba6ed2dbe8677a71c70f24bdecf16b1a
          if (this.isFallFlying()) {
              this.updateFallFlying();
          }
-@@ -3796,9 +3778,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3797,9 +3779,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              this.calculateEntityAnimation(this.omnidirectionalAirMover());
          }
  
@@ -1374,7 +1374,7 @@ index a0d10e4c3f78128029125bae8e8e476208f28d42..ba6ed2dbe8677a71c70f24bdecf16b1a
              if ((!this.isInPowderSnow || !this.canFreeze()) && !this.freezeLocked) { // Paper - Freeze Tick Lock API
                  this.setTicksFrozen(Math.max(0, this.getTicksFrozen() - 2));
              }
-@@ -3808,18 +3788,14 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3809,18 +3789,14 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              if (this.tickCount % 40 == 0 && this.isFullyFrozen() && this.canFreeze()) {
                  this.hurtServer(serverLevel, this.damageSources().freeze(), 1.0F);
              }
